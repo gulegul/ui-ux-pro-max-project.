@@ -73,8 +73,8 @@
     var base = sc / 1600 * 46;
     for (var i = 0; i < LIGHTS.length; i++) {
       var x = ox + LIGHTS[i][0] * sc, y = oy + LIGHTS[i][1] * sc; if (x < -20 || x > LW + 20 || y < -20 || y > LH + 20) continue;
-      var tw = reduced ? .75 : .62 + .38 * Math.sin(t * ph[i].f * 2 + ph[i].a), s = base * (.8 + .5 * tw);
-      lg.globalAlpha = k * (.45 + .55 * tw); lg.drawImage(sprite, x - s / 2, y - s / 2, s, s);
+      var tw = reduced ? .75 : Math.pow(.5 + .5 * Math.sin(t * ph[i].f * 3.2 + ph[i].a), 2.2), s = base * (.7 + .6 * tw);
+      lg.globalAlpha = k * (.08 + .92 * tw); lg.drawImage(sprite, x - s / 2, y - s / 2, s, s);
     }
     if (!reduced && lvisible && !document.hidden) lraf = requestAnimationFrame(ldraw);
   }
