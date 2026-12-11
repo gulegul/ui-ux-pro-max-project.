@@ -100,17 +100,17 @@ body.poster-mode .hero-grid{display:block;max-width:none}
 .xmas-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .xmas{cursor:pointer;background:#06222b}
 @media(prefers-reduced-motion:reduce){.xmas-img{opacity:1;transform:none;filter:none;animation:none!important}.xmas-glow{display:none}}
-.xsale{position:absolute;z-index:4;right:5%;bottom:6%;width:clamp(92px,24%,150px);aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;
-  color:#fff;transform:rotate(-12deg);background:radial-gradient(circle at 30% 25%,#ff4a5c,#c8102e 55%,#8e0a1f);
-  border:3px solid #f6d27a;box-shadow:0 0 0 4px rgba(200,16,46,.55),0 14px 30px -8px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.35);
-  opacity:0;animation:xsale-in .8s cubic-bezier(.2,1.4,.4,1) 2.6s forwards,xsale-bob 3.2s ease-in-out 3.4s infinite}
-.xsale::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1.5px dashed rgba(246,210,122,.8)}
-.xsale small{display:block;font:600 clamp(8px,1.5vw,11px)/1.1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#f6d27a}
-.xsale b{display:block;font:700 clamp(26px,5.2vw,44px)/.95 var(--serif);text-shadow:0 2px 0 rgba(0,0,0,.25)}
-.xsale b i{font-size:.5em;font-style:normal;margin-left:1px}
-.xsale em{display:block;font:600 clamp(9px,1.7vw,13px)/1 var(--sans);font-style:normal;letter-spacing:.2em}
-@keyframes xsale-in{0%{opacity:0;transform:rotate(-40deg) scale(.2)}100%{opacity:1;transform:rotate(-12deg) scale(1)}}
-@keyframes xsale-bob{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(-9deg) scale(1.05)}}
+.xsale{position:absolute;z-index:4;right:6%;bottom:7%;text-align:right;pointer-events:none;
+  font-family:var(--serif);opacity:0;animation:xsale-in 1s cubic-bezier(.2,.9,.3,1) 2.6s forwards}
+.xsale small{display:block;font:italic 600 clamp(20px,4.2vw,34px)/1 var(--serif);letter-spacing:.01em;
+  background:linear-gradient(135deg,#ffb3d1,#ff6fa5 55%,#f0508c);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 10px rgba(240,80,140,.55)) drop-shadow(0 1px 0 rgba(0,0,0,.35))}
+.xsale b{display:block;margin-top:2px;font:700 clamp(40px,8.6vw,72px)/.9 var(--serif);letter-spacing:-.01em;
+  background:linear-gradient(135deg,#ff9cc4,#f0508c 50%,#d6336f);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 14px rgba(240,80,140,.6)) drop-shadow(0 1px 0 rgba(0,0,0,.4))}
+.xsale b i{font-size:.55em;font-style:normal;margin-left:2px}
+.xsale em{display:block;margin-top:4px;font:600 clamp(11px,2vw,16px)/1 var(--sans);font-style:normal;letter-spacing:.42em;margin-right:-.42em;color:#ffd6e6;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+@keyframes xsale-in{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.xsale{animation:none;opacity:1}}
 </style>
 </head>
@@ -138,7 +138,7 @@ body.poster-mode .hero-grid{display:block;max-width:none}
         <canvas class="xmas-img xmas-scene" data-plate="christmas-plate.webp" data-hand="christmas-hand.webp" data-leaf="christmas-leaf.webp" aria-hidden="true"></canvas>
         <div class="xmas-glow" aria-hidden="true"></div>
         <canvas class="xmas-fx" aria-hidden="true"></canvas>
-        <div class="xsale" aria-label="Christmas sale, 10 percent off"><small>Christmas Sale</small><b>10<i>%</i></b><em>OFF</em></div>
+        <div class="xsale" aria-label="Christmas sale, 10 percent off"><small>Christmas Sale</small><b>10<i>%</i> off</b></div>
       </div>
     </div>
   </section>
