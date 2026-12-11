@@ -52,6 +52,7 @@
     raf = 0; var t = (now - t0) / 1000; draw(t);
     if (t < SHOW_S && visible && !document.hidden) raf = requestAnimationFrame(frame); else if (t >= SHOW_S) g.clearRect(0, 0, W, H);
   }
+  function shower() { if (reduced) return; seed(); t0 = performance.now(); if (!raf) raf = requestAnimationFrame(frame); }
   function play() {
     host.classList.remove('is-in'); void host.offsetWidth; host.classList.add('is-in');
     if (reduced) return; seed(); t0 = performance.now(); if (!raf) raf = requestAnimationFrame(frame);
@@ -83,11 +84,53 @@
   if (window.ResizeObserver) new ResizeObserver(function () { lsize(); lkick(); }).observe(host);
   if (window.IntersectionObserver) new IntersectionObserver(function (e) { lvisible = e[0].isIntersecting; if (lvisible) lkick(); }).observe(host);
   document.addEventListener('visibilitychange', lkick); lkick();
+
+  /* ---- Door scene: plate (room without bouquet/arm) + hand sprite + door-leaf layer, all drawn on one canvas.
+     Loop: door closed -> opens -> Santa's hand pushes the bouquet in -> hold -> hand pulls back -> door closes. ---- */
+  var scene = host.querySelector('.xmas-scene'), sg = scene.getContext('2d'), imgs = {}, loaded = 0, SW = 0, SH = 0, sdpr = 1;
+  var CYCLE = 10.6, START_AT = 3.4, phFix = params.has('ph') ? parseFloat(params.get('ph')) : null, sraf = 0, svisible = true, sT0 = performance.now(), lastCyc = -1;
+  ['plate', 'hand', 'leaf'].forEach(function (k) { var im = new Image(); im.onload = function () { loaded++; skick(); }; im.src = scene.getAttribute('data-' + k); imgs[k] = im; });
+  function ss(a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+  function state(p) {   // p = seconds into the cycle
+    var open = ss(.6, 2.0, p) - ss(8.2, 9.6, p);
+    var hand = ss(1.8, 3.4, p) - ss(7.0, 8.4, p);
+    return { open: open, hand: hand };
+  }
+  function ssize() { var r = host.getBoundingClientRect(); sdpr = Math.min(window.devicePixelRatio || 1, 2); SW = r.width; SH = r.height; scene.width = SW * sdpr; scene.height = SH * sdpr; sg.setTransform(sdpr, 0, 0, sdpr, 0, 0); }
+  function sdraw(now) {
+    sraf = 0; if (loaded < 3) return;
+    var el = (now - sT0) / 1000, ph = phFix != null ? phFix : (el + START_AT) % CYCLE, st = state(ph);
+    if (reduced) st = { open: 1, hand: 1 };
+    var cyc = Math.floor((el + START_AT) / CYCLE);
+    if (phFix == null && !reduced && cyc !== lastCyc && ph >= START_AT && ph < START_AT + .5 && lastCyc !== -1) { shower(); lastCyc = cyc; } else if (lastCyc === -1) lastCyc = cyc;
+    var sc = Math.max(SW, SH), ox = (SW - sc) / 2, oy = (SH - sc) / 2, k = sc / 1600;
+    sg.clearRect(0, 0, SW, SH);
+    sg.drawImage(imgs.plate, ox, oy, sc, sc);
+    if (st.hand > .001) {
+      var h = st.hand, dx = (1 - h) * 780, bob = reduced ? 0 : Math.sin(el * 1.3) * 4 * h, sca = .9 + .1 * h, rot = (1 - h) * .05;
+      var ax = 1388, ay = 740;                       // pivot where the arm meets the door edge
+      sg.save(); sg.translate(ox + (ax + dx) * k, oy + (ay + bob) * k); sg.rotate(rot); sg.scale(sca, sca); sg.translate(-ax * k, -ay * k);
+      sg.drawImage(imgs.hand, ox + 725 * k - ox, oy + 250 * k - oy, 667 * k, 985 * k); sg.restore();
+    }
+    var d = 85 * (1 - st.open), L = 1385 - d, lw = 215, ly = 95, lh = 1385;
+    // door leaf: the free-edge strip (with the handle) slides left as the door closes, the hinge side stretches to fill
+    sg.drawImage(imgs.leaf, 0, 0, 145, lh, ox + L * k, oy + ly * k, 145 * k, lh * k);
+    sg.drawImage(imgs.leaf, 145, 0, 70, lh, ox + (L + 145) * k, oy + ly * k, (1600 - L - 145) * k, lh * k);
+    if (st.open < 1) { sg.fillStyle = 'rgba(8,20,24,' + (.28 * (1 - st.open)) + ')'; sg.fillRect(ox + L * k, oy + ly * k, (1600 - L) * k, lh * k); }
+    glow.style.opacity = String(st.open * (.28 + (reduced ? 0 : .06 * Math.sin(el * 1.7))) * (pin != null || phFix != null ? 1 : Math.min(1, el / 1.2)));
+    if (!reduced && phFix == null && svisible && !document.hidden) sraf = requestAnimationFrame(sdraw);
+  }
+  var glow = host.querySelector('.xmas-glow');
+  function skick() { if (!sraf) sraf = requestAnimationFrame(sdraw); }
+  ssize();
+  if (window.ResizeObserver) new ResizeObserver(function () { ssize(); skick(); }).observe(host);
+  if (window.IntersectionObserver) new IntersectionObserver(function (e) { svisible = e[0].isIntersecting; if (svisible) { sT0 += 0; skick(); } }).observe(host);
+  document.addEventListener('visibilitychange', skick);
   resize();
   if (window.ResizeObserver) new ResizeObserver(function () { resize(); }).observe(host);
   if (window.IntersectionObserver) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible && !raf && performance.now() - t0 < SHOW_S * 1000) raf = requestAnimationFrame(frame); }).observe(host);
   host.addEventListener('click', play);
-  if (pin != null) { host.classList.add('is-in'); host.querySelector('.xmas-img').style.animationDuration = '0s'; host.querySelector('.xmas-img').style.animationDelay = '0s'; seed(); draw(pin); return; }
+  if (pin != null) { host.classList.add('is-in'); host.querySelector('.xmas-img').style.animationDuration = '0s'; host.querySelector('.xmas-img').style.animationDelay = '0s'; seed(); draw(pin); if (phFix == null) phFix = START_AT; return; }
   var go = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(play); };
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
 })();
