@@ -49,7 +49,7 @@
   }
 
   /* Santa's sleigh: drawn with canvas paths (no image). Flies left -> right across the top of the card, then repeats. */
-  var FLY_S = 8, GAP_S = 9, FIRST_S = 2.2, slPin = params.has('sl') ? parseFloat(params.get('sl')) : null, slT0 = performance.now(), trail = [];
+  var FLY_S = 8, GAP_S = 2, FIRST_S = 0.8, slPin = params.has('sl') ? parseFloat(params.get('sl')) : null, slT0 = performance.now(), trail = [];
   function ell(x, y, rx, ry, rot) { g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, 6.2832); g.fill(); }
   function line(x1, y1, x2, y2, w, c) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
   function deer(x, y, ph, lead) {
