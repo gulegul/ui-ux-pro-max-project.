@@ -47,6 +47,56 @@
       g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
     }
   }
+
+  /* Santa's sleigh: drawn with canvas paths (no image). Flies left -> right across the top of the card, then repeats. */
+  var FLY_S = 8, GAP_S = 9, FIRST_S = 2.2, slPin = params.has('sl') ? parseFloat(params.get('sl')) : null, slT0 = performance.now(), trail = [];
+  function ell(x, y, rx, ry, rot) { g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, 6.2832); g.fill(); }
+  function line(x1, y1, x2, y2, w, c) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+  function deer(x, y, ph, lead) {
+    g.save(); g.translate(x, y);
+    for (var i = 0; i < 4; i++) { var lx = [-.85, -.5, .5, .85][i], sw = Math.sin(ph + (i % 2 ? 0 : 3.1) + i * .4) * .75;
+      line(lx, .35, lx + sw, 1.25 - Math.abs(sw) * .25, .17, '#5b3320'); }
+    g.fillStyle = '#7a4a2b'; ell(0, 0, 1.3, .62); g.fillStyle = '#e9d3b0'; ell(.1, .28, .85, .28);
+    g.fillStyle = '#7a4a2b'; g.beginPath(); g.moveTo(.85, -.25); g.lineTo(1.35, -1.05); g.lineTo(1.75, -.85); g.lineTo(1.2, .15); g.fill();
+    ell(1.7, -1.0, .46, .3, -.35); g.fillStyle = '#5b3320'; ell(2.05, -.92, .22, .17, -.35);
+    ell(1.45, -1.3, .12, .26, -.6);
+    line(1.5, -1.25, 1.35, -2.0, .09, '#d8b17a'); line(1.38, -1.75, 1.8, -2.1, .07, '#d8b17a'); line(1.4, -1.55, 1.0, -1.9, .07, '#d8b17a');
+    line(1.55, -1.2, 1.75, -1.9, .09, '#d8b17a'); line(1.7, -1.6, 2.1, -1.8, .07, '#d8b17a');
+    g.fillStyle = '#7a4a2b'; ell(-1.3, -.15, .3, .17, -.5);
+    g.fillStyle = '#d4202f'; g.shadowColor = '#ff3b3b'; g.shadowBlur = lead ? 14 : 0; ell(2.22, -.9, .15, .15); g.shadowBlur = 0;
+    line(.7, -.35, .7, .45, .12, '#c8102e'); g.restore();
+  }
+  function santaSleigh(x, y, s, t, tilt) {
+    g.save(); g.translate(x, y); g.rotate(tilt); g.scale(s, s);
+    var ph = t * 9;
+    line(-.9, -.95, 5.6, -.7 + Math.sin(ph) * .04, .05, '#e8c261');
+    deer(5.0, -.2 + Math.sin(ph + .6) * .12, ph + 1.2, true); deer(2.5, -.1 + Math.sin(ph) * .12, ph, false);
+    g.fillStyle = '#6b4a2b'; ell(-3.1, -1.25, .85, .75);                                     // gift sack
+    g.fillStyle = '#d3202f'; ell(-1.75, -1.15, .78, .9);                                    // Santa body
+    g.fillStyle = '#f3c9a3'; ell(-1.7, -2.15, .42, .4);                                     // face
+    g.fillStyle = '#fff'; ell(-1.55, -1.85, .42, .4); ell(-2.0, -2.1, .12, .2);              // beard
+    g.fillStyle = '#d3202f'; g.beginPath(); g.moveTo(-2.15, -2.35); g.quadraticCurveTo(-1.9, -3.4, -2.75, -3.0); g.lineTo(-2.5, -2.55); g.lineTo(-1.35, -2.35); g.fill();
+    g.fillStyle = '#fff'; ell(-1.75, -2.4, .62, .15); ell(-2.78, -3.0, .17, .17);            // hat trim + pom
+    line(-1.2, -1.1, -.7, -.95, .22, '#d3202f');
+    g.fillStyle = '#c8102e'; g.beginPath(); g.moveTo(-4.1, -1.2); g.quadraticCurveTo(-4.2, .7, -2.7, .75); g.lineTo(.3, .75);
+    g.quadraticCurveTo(1.2, .7, 1.35, -.9); g.quadraticCurveTo(.4, -.3, -.2, -.45); g.lineTo(-3.4, -.45); g.quadraticCurveTo(-3.9, -.5, -4.1, -1.2); g.fill();
+    line(-3.9, -.5, -.2, -.5, .12, '#f2c14e'); line(-3.4, .45, .1, .45, .1, '#f2c14e');
+    line(-3.2, .75, -3.3, 1.35, .1, '#f2c14e'); line(-.6, .75, -.6, 1.35, .1, '#f2c14e');
+    g.strokeStyle = '#f2c14e'; g.lineWidth = .2; g.lineCap = 'round'; g.beginPath(); g.moveTo(-4.0, 1.45); g.lineTo(.2, 1.45); g.quadraticCurveTo(1.6, 1.45, 1.55, .15); g.stroke();
+    g.restore();
+  }
+  function drawSleigh(now) {
+    var t = (now - slT0) / 1000, u;
+    if (slPin != null) u = slPin; else { var c = FLY_S + GAP_S, tt = (t - FIRST_S) % c; if (t < FIRST_S || tt < 0 || tt > FLY_S) { trail.length = 0; return; } u = tt / FLY_S; }
+    var sc = W / 36, x = -9 * sc + u * (W + 22 * sc), y = H * (.1 + .025 * Math.sin(u * 6.2832 * 1.0)) + Math.sin(t * 2.2) * sc * .15, tilt = -.07 + .1 * Math.cos(u * 6.2832);
+    if (!reduced || slPin != null) {
+      trail.push({ x: x - 4 * sc, y: y + 1 * sc, a: 1, r: rnd(1, 2.6) }); if (trail.length > 70) trail.shift();
+      for (var i = 0; i < trail.length; i++) { var p = trail[i]; p.a *= .955; p.y += .15; p.x -= .1;
+        g.globalAlpha = p.a * .8; g.fillStyle = i % 3 ? '#ffe9a8' : '#fff'; g.shadowColor = '#ffd36b'; g.shadowBlur = 6; g.beginPath(); g.arc(p.x, p.y, p.r * (W < 500 ? .8 : 1), 0, 6.2832); g.fill(); }
+      g.globalAlpha = 1; g.shadowBlur = 0;
+      santaSleigh(x, y, sc, t, tilt);
+    }
+  }
   function draw(t) {
     g.clearRect(0, 0, W, H);
     for (var i = 0; i < items.length; i++) {
@@ -62,7 +112,7 @@
     }
   }
   function frame(now) {
-    raf = 0; var t = (now - t0) / 1000; draw(t); drawSnow(now);
+    raf = 0; var t = (now - t0) / 1000; draw(t); drawSnow(now); drawSleigh(now);
     if (!reduced && visible && !document.hidden) raf = requestAnimationFrame(frame);
   }
   function shower() { if (reduced) return; seed(); t0 = performance.now(); if (!raf) raf = requestAnimationFrame(frame); }
@@ -143,7 +193,7 @@
   if (window.ResizeObserver) new ResizeObserver(function () { resize(); seedSnow(); }).observe(host);
   if (window.IntersectionObserver) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible && !raf) { snowT = performance.now(); raf = requestAnimationFrame(frame); } }).observe(host);
   host.addEventListener('click', play);
-  if (pin != null) { host.classList.add('is-in'); host.querySelector('.xmas-img').style.animationDuration = '0s'; host.querySelector('.xmas-img').style.animationDelay = '0s'; seed(); draw(pin); drawSnow(performance.now()); if (phFix == null) phFix = START_AT; return; }
+  if (pin != null) { host.classList.add('is-in'); host.querySelector('.xmas-img').style.animationDuration = '0s'; host.querySelector('.xmas-img').style.animationDelay = '0s'; seed(); draw(pin); drawSnow(performance.now()); if (slPin == null) slPin = .45; drawSleigh(performance.now()); if (phFix == null) phFix = START_AT; return; }
   var go = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(play); };
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
 })();
