@@ -132,7 +132,7 @@
   var ph = LIGHTS.map(function (p, i) { return { a: (Math.sin(i * 12.9898) * .5 + .5) * 6.28, f: .8 + ((i * 37) % 17) / 17 * 1.6 }; });
   function lsize() { var r = host.getBoundingClientRect(); ldpr = Math.min(window.devicePixelRatio || 1, 2); LW = r.width; LH = r.height; lc.width = LW * ldpr; lc.height = LH * ldpr; lg.setTransform(ldpr, 0, 0, ldpr, 0, 0); }
   function ldraw(now) {
-    lraf = 0; var t = (now - lstart) / 1000, k = Math.min(1, Math.max(0, (t - (pin != null ? -9 : 1.4)) / 1.6)), sc = Math.max(LW, LH), ox = (LW - sc) / 2, oy = (LH - sc) / 2;
+    lraf = 0; var t = (now - lstart) / 1000, k = Math.min(1, Math.max(0, (t - (pin != null ? -9 : 1.4)) / 1.6)), fr = frameOf(LW, LH), sc = fr.sc, ox = fr.ox, oy = fr.oy;
     lg.clearRect(0, 0, LW, LH); lg.globalCompositeOperation = 'lighter';
     var base = sc / 1600 * 46;
     for (var i = 0; i < LIGHTS.length; i++) {
@@ -148,6 +148,8 @@
   if (window.IntersectionObserver) new IntersectionObserver(function (e) { lvisible = e[0].isIntersecting; if (lvisible) lkick(); }).observe(host);
   document.addEventListener('visibilitychange', lkick); lkick();
 
+  /* Maps the square photo into the card: cover-fit, but keep the bouquet/door in view when the card is wide or narrow. */
+  function frameOf(w, h) { var sc = Math.max(w, h), k = sc / 1600; return { sc: sc, k: k, ox: Math.min(0, Math.max(w - sc, w / 2 - .6 * 1600 * k)), oy: Math.min(0, Math.max(h - sc, h / 2 - .47 * 1600 * k)) }; }
   /* ---- Door scene: plate (room without bouquet/arm) + hand sprite + door-leaf layer, all drawn on one canvas.
      Loop: door closed -> opens -> Santa's hand pushes the bouquet in -> hold -> hand pulls back -> door closes. ---- */
   var scene = host.querySelector('.xmas-scene'), sg = scene.getContext('2d'), imgs = {}, loaded = 0, SW = 0, SH = 0, sdpr = 1;
@@ -166,7 +168,7 @@
     if (reduced) st = { open: 1, hand: 1 };
     var cyc = Math.floor((el + START_AT) / CYCLE);
     if (phFix == null && !reduced && cyc !== lastCyc && ph >= START_AT && ph < START_AT + .5 && lastCyc !== -1) { shower(); lastCyc = cyc; } else if (lastCyc === -1) lastCyc = cyc;
-    var sc = Math.max(SW, SH), ox = (SW - sc) / 2, oy = (SH - sc) / 2, k = sc / 1600;
+    var fr = frameOf(SW, SH), sc = fr.sc, ox = fr.ox, oy = fr.oy, k = fr.k;
     sg.clearRect(0, 0, SW, SH);
     sg.drawImage(imgs.plate, ox, oy, sc, sc);
     if (st.hand > .001) {
