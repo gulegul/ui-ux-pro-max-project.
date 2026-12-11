@@ -15,11 +15,6 @@
   }
   function seed() {
     items = []; var n = W < 500 ? 22 : 34, i;
-    for (i = 0; i < n; i++) {
-      var c = COLS[(Math.random() < .8) ? (Math.random() * 3) | 0 : 3];
-      items.push({ k: 'p', x: rnd(.05, .95), delay: rnd(0, 1.6), dur: rnd(3.2, 5.2), s: rnd(9, 20), c: c,
-        ph: rnd(0, 6.28), sw: rnd(.03, .08), rot: rnd(0, 6.28), rs: rnd(-3, 3) });
-    }
     for (i = 0; i < 26; i++) items.push({ k: 's', x: rnd(.03, .95), y: rnd(.04, .92), delay: rnd(.6, 3.4), dur: rnd(.7, 1.4), s: rnd(5, 11) });
   }
   function petal(x, y, s, rot, c, a) {
@@ -33,6 +28,24 @@
     g.save(); g.translate(x, y); g.globalAlpha = a; g.fillStyle = '#ffe9a8'; g.shadowColor = '#ffd36b'; g.shadowBlur = s * 1.6;
     g.beginPath(); g.moveTo(0, -s); g.quadraticCurveTo(s * .12, -s * .12, s, 0); g.quadraticCurveTo(s * .12, s * .12, 0, s);
     g.quadraticCurveTo(-s * .12, s * .12, -s, 0); g.quadraticCurveTo(-s * .12, -s * .12, 0, -s); g.fill(); g.restore();
+  }
+
+  /* Continuous snowfall: soft round flakes in 3 depth layers (far = small, slow, faint; near = big, fast, blurred). */
+  var flakes = [];
+  function seedSnow() {
+    flakes = []; var n = W < 500 ? 110 : 210;
+    for (var i = 0; i < n; i++) { var z = Math.random();
+      flakes.push({ x: Math.random(), y: Math.random(), z: z, r: 1.4 + z * z * 5.2, v: .035 + z * .09, ph: rnd(0, 6.28), sw: rnd(.01, .03) * (.5 + z), a: .5 + z * .5 }); }
+  }
+  var snowT = performance.now();
+  function drawSnow(now) {
+    var dt = Math.min(.05, (now - snowT) / 1000); snowT = now;
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i]; if (!reduced) { f.y += f.v * dt; f.ph += dt * (.6 + f.z); if (f.y > 1.03) { f.y = -.03; f.x = Math.random(); } }
+      var x = (f.x + Math.sin(f.ph) * f.sw) * W, y = f.y * H, r = f.r * (W < 500 ? .8 : 1);
+      var gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,' + f.a + ')'); gr.addColorStop(.55, 'rgba(255,255,255,' + f.a * .55 + ')'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+    }
   }
   function draw(t) {
     g.clearRect(0, 0, W, H);
@@ -49,13 +62,13 @@
     }
   }
   function frame(now) {
-    raf = 0; var t = (now - t0) / 1000; draw(t);
-    if (t < SHOW_S && visible && !document.hidden) raf = requestAnimationFrame(frame); else if (t >= SHOW_S) g.clearRect(0, 0, W, H);
+    raf = 0; var t = (now - t0) / 1000; draw(t); drawSnow(now);
+    if (!reduced && visible && !document.hidden) raf = requestAnimationFrame(frame);
   }
   function shower() { if (reduced) return; seed(); t0 = performance.now(); if (!raf) raf = requestAnimationFrame(frame); }
   function play() {
     host.classList.remove('is-in'); void host.offsetWidth; host.classList.add('is-in');
-    if (reduced) return; seed(); t0 = performance.now(); if (!raf) raf = requestAnimationFrame(frame);
+    if (reduced) { draw(0); drawSnow(performance.now()); return; } seed(); t0 = performance.now(); if (!raf) raf = requestAnimationFrame(frame);
   }
 
   /* Fairy-light glow: positions were detected from the photo (fractions of the square image) and mapped through object-fit:cover. */
@@ -126,11 +139,11 @@
   if (window.ResizeObserver) new ResizeObserver(function () { ssize(); skick(); }).observe(host);
   if (window.IntersectionObserver) new IntersectionObserver(function (e) { svisible = e[0].isIntersecting; if (svisible) { sT0 += 0; skick(); } }).observe(host);
   document.addEventListener('visibilitychange', skick);
-  resize();
-  if (window.ResizeObserver) new ResizeObserver(function () { resize(); }).observe(host);
-  if (window.IntersectionObserver) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible && !raf && performance.now() - t0 < SHOW_S * 1000) raf = requestAnimationFrame(frame); }).observe(host);
+  resize(); seedSnow();
+  if (window.ResizeObserver) new ResizeObserver(function () { resize(); seedSnow(); }).observe(host);
+  if (window.IntersectionObserver) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible && !raf) { snowT = performance.now(); raf = requestAnimationFrame(frame); } }).observe(host);
   host.addEventListener('click', play);
-  if (pin != null) { host.classList.add('is-in'); host.querySelector('.xmas-img').style.animationDuration = '0s'; host.querySelector('.xmas-img').style.animationDelay = '0s'; seed(); draw(pin); if (phFix == null) phFix = START_AT; return; }
+  if (pin != null) { host.classList.add('is-in'); host.querySelector('.xmas-img').style.animationDuration = '0s'; host.querySelector('.xmas-img').style.animationDelay = '0s'; seed(); draw(pin); drawSnow(performance.now()); if (phFix == null) phFix = START_AT; return; }
   var go = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(play); };
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
 })();
