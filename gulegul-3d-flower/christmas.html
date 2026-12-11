@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A wedding and event florist hero section with a Christmas bouquet photo: Santa hands a red rose and lily bouquet through a glowing door beside a lit tree. The photo blooms into focus, red petals fall once, fairy lights blink. Frosted glass card, pink theme.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600&family=Yellowtail&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#fdf2f8; --fg:#831843; --primary:#db2777; --gold:#a16207; --muted:#475569; --border:#fbcfe8;
@@ -100,17 +100,18 @@ body.poster-mode .hero-grid{display:block;max-width:none}
 .xmas-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .xmas{cursor:pointer;background:#06222b}
 @media(prefers-reduced-motion:reduce){.xmas-img{opacity:1;transform:none;filter:none;animation:none!important}.xmas-glow{display:none}}
-.xsale{position:absolute;z-index:4;right:6%;bottom:7%;text-align:right;pointer-events:none;
-  font-family:var(--serif);opacity:0;animation:xsale-in 1s cubic-bezier(.2,.9,.3,1) 2.6s forwards}
-.xsale small{display:block;font:italic 600 clamp(20px,4.2vw,34px)/1 var(--serif);letter-spacing:.01em;
-  background:linear-gradient(135deg,#ffb3d1,#ff6fa5 55%,#f0508c);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 10px rgba(240,80,140,.55)) drop-shadow(0 1px 0 rgba(0,0,0,.35))}
-.xsale b{display:block;margin-top:2px;font:700 clamp(40px,8.6vw,72px)/.9 var(--serif);letter-spacing:-.01em;
-  background:linear-gradient(135deg,#ff9cc4,#f0508c 50%,#d6336f);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 3px 14px rgba(240,80,140,.6)) drop-shadow(0 1px 0 rgba(0,0,0,.4))}
-.xsale b i{font-size:.55em;font-style:normal;margin-left:2px}
-.xsale em{display:block;margin-top:4px;font:600 clamp(11px,2vw,16px)/1 var(--sans);font-style:normal;letter-spacing:.42em;margin-right:-.42em;color:#ffd6e6;text-shadow:0 1px 6px rgba(0,0,0,.5)}
-@keyframes xsale-in{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+.xsale{position:absolute;z-index:4;right:5%;bottom:6%;text-align:center;pointer-events:none;
+  font-family:'Yellowtail','Kaushan Script','Brush Script MT',cursive;opacity:0;animation:xsale-in 1s cubic-bezier(.2,.9,.3,1) 2.6s forwards;
+  transform-origin:100% 100%;rotate:-4deg}
+.xsale span{display:block;white-space:nowrap;line-height:1;
+  background:linear-gradient(180deg,#ff7b7b 0%,#e0242e 22%,#b30f1d 48%,#6d0510 70%,#c3151f 88%,#ff5c5c 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:1.2px rgba(255,236,236,.85);paint-order:stroke fill;
+  filter:drop-shadow(0 2px 0 rgba(60,0,0,.65)) drop-shadow(0 0 14px rgba(255,120,120,.45))}
+.xsale .s1{font-size:clamp(26px,5.4vw,44px);padding:0 .1em}
+.xsale .s2{font-size:clamp(40px,8.8vw,72px);margin-top:-.08em}
+.xsale svg{display:block;width:88%;height:auto;margin:-.1em auto 0;filter:drop-shadow(0 2px 0 rgba(60,0,0,.6)) drop-shadow(0 0 8px rgba(255,120,120,.4))}
+@keyframes xsale-in{0%{opacity:0;transform:translateY(14px) scale(.96)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.xsale{animation:none;opacity:1}}
 </style>
 </head>
@@ -138,7 +139,7 @@ body.poster-mode .hero-grid{display:block;max-width:none}
         <canvas class="xmas-img xmas-scene" data-plate="christmas-plate.webp" data-hand="christmas-hand.webp" data-leaf="christmas-leaf.webp" aria-hidden="true"></canvas>
         <div class="xmas-glow" aria-hidden="true"></div>
         <canvas class="xmas-fx" aria-hidden="true"></canvas>
-        <div class="xsale" aria-label="Christmas sale, 10 percent off"><small>Christmas Sale</small><b>10<i>%</i> off</b></div>
+        <div class="xsale" aria-label="Christmas sale, 10 percent off"><span class="s1">Christmas Sale</span><span class="s2">10% off</span><svg viewBox="0 0 300 24" aria-hidden="true"><defs><linearGradient id="xsg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a0610"/><stop offset=".5" stop-color="#e0242e"/><stop offset="1" stop-color="#8e0a14"/></linearGradient></defs><path d="M4 16 C60 4 150 2 296 9 C200 8 110 12 40 21" fill="none" stroke="url(#xsg)" stroke-width="3.2" stroke-linecap="round"/></svg></div>
       </div>
     </div>
   </section>
