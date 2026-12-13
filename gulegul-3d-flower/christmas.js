@@ -83,7 +83,17 @@
     g.fillStyle = rgrad(.7, .5, .01, .14, [[0, '#fff3b0'], [1, '#c8921a']]); g.beginPath(); g.arc(.72, .55, .1, 0, 6.2832); g.fill(); g.beginPath(); g.arc(1.12, -.3, .08, 0, 6.2832); g.fill();
     g.restore();
   }
+  var sImg = null;
   function santaSleigh(x, y, s, t, tilt) {
+    if (!sImg) { var sc0 = document.querySelector('.xmas-scene'), src = sc0 && sc0.getAttribute('data-sleigh'); if (src) { sImg = new Image(); sImg.src = src; } }
+    if (sImg && sImg.complete && sImg.naturalWidth) {
+      var w = 15 * s, h = w * sImg.naturalHeight / sImg.naturalWidth;
+      g.save(); g.translate(x, y); g.rotate(tilt); g.shadowColor = 'rgba(255,215,120,.5)'; g.shadowBlur = 18; g.drawImage(sImg, -5.6 * s, -h * .72, w, h); g.restore(); return;
+    }
+    if (sImg) return;
+    santaSleighDrawn(x, y, s, t, tilt);
+  }
+  function santaSleighDrawn(x, y, s, t, tilt) {
     g.save(); g.translate(x, y); g.rotate(tilt); g.scale(s, s);
     var ph = t * 9;
     g.shadowColor = 'rgba(255,215,120,.55)'; g.shadowBlur = 14;                                           // soft magical glow
