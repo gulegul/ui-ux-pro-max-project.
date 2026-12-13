@@ -1,0 +1,51 @@
+/* Gul e Gul logo-crimson theme: colors only. Link once in <head> of every page, after the main stylesheet. */
+/* GuleGul new look: additive overrides (white + pink + glass). Remove the <link> to revert. */
+:root{
+--cream:#fff6f5; --cream-deep:#fdecec; --blush:#fde3e3; --blush-deep:#f2c2c2;
+--ink:#2a0d10; --rosewood:#c4202e; --rosewood-deep:#8b0a14; --line:rgba(139,10,20,.14);
+--glass:rgba(255,255,255,.62); --glass-b:rgba(255,255,255,.85);
+}
+body{background:radial-gradient(900px 500px at 85% -5%,rgba(225,110,115,.28),transparent 60%),radial-gradient(800px 520px at -5% 35%,rgba(240,165,165,.3),transparent 60%),#fff6f5;}
+.announce{background:linear-gradient(90deg,#fde3e3,#fff,#fde3e3);}
+header.site,header.site.scrolled{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid rgba(196,32,46,.15);}
+header.site::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);}
+.btn{border-radius:999px;}
+.btn-solid{background:linear-gradient(135deg,#c4202e,#8b0a14);box-shadow:0 10px 24px -10px rgba(139,10,20,.7);}
+.btn-solid:hover{background:linear-gradient(135deg,#d12a38,#6b0710);transform:translateY(-2px);}
+.btn-line{border-color:rgba(139,10,20,.45);color:#7a0a12;background:rgba(255,255,255,.55);}
+.btn-line:hover{background:#8b0a14;color:#fff;border-color:#8b0a14;}
+.cart-icon-btn{background:rgba(255,255,255,.7);border-color:rgba(139,10,20,.3);}
+.product-add-cart{background:linear-gradient(135deg,#c4202e,#8b0a14);border-radius:999px;}
+.cart-drawer,.cart-drawer-head{background:var(--cream);}
+.hero-copy h1 .accent{color:#a50f1c;}
+.marquee{background:linear-gradient(90deg,#8b0a14,#c4202e,#8b0a14);color:#fff;}
+.marquee-track .sep{color:#f7c5c5;}
+.trust{background:rgba(255,255,255,.55);}
+.cat-grid{gap:18px;background:transparent;border:0;}
+.cat-card{position:relative;overflow:hidden;border-radius:20px;background:var(--glass);border:1px solid var(--glass-b);
+ box-shadow:0 14px 34px -22px rgba(139,10,20,.5),inset 0 1px 0 rgba(255,255,255,.9);
+ transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out,box-shadow .3s,border-color .3s,background .3s;}
+.cat-card:hover,.cat-card:focus-visible{background:rgba(255,255,255,.85);transform:perspective(900px) translateY(-6px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));border-color:rgba(196,32,46,.5);box-shadow:0 30px 56px -24px rgba(150,10,25,.55);}
+.cat-card>*{position:relative;z-index:1;}
+.cat-card::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(320px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.95),rgba(235,120,125,.3) 40%,transparent 65%);}
+.cat-card::after{content:"";position:absolute;z-index:2;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-18deg);transition:left .8s ease;}
+.cat-card:hover::before,.cat-card:focus-visible::before{opacity:1;}
+.cat-card:hover::after,.cat-card:focus-visible::after{left:130%;}
+.cat-card-thumb{border-radius:14px;}
+.gg-go{align-self:flex-start;font-size:12.5px;font-weight:500;color:#fff;background:linear-gradient(135deg,#c4202e,#8b0a14);padding:6px 14px;border-radius:999px;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;}
+.cat-card:hover .gg-go,.cat-card:focus-visible .gg-go{opacity:1;transform:none;}
+@media (hover:none){.gg-go{opacity:1;transform:none;}}
+.product-card{border-radius:18px;background:var(--glass);border:1px solid var(--glass-b);padding:8px;box-shadow:0 12px 30px -22px rgba(139,10,20,.45);transition:transform .35s,box-shadow .35s,border-color .35s;}
+.product-card:hover{transform:translateY(-6px);border-color:rgba(196,32,46,.4);box-shadow:0 26px 46px -22px rgba(150,10,25,.5);}
+.product-art{border-radius:12px;}
+.product-badge{background:linear-gradient(135deg,#c4202e,#8b0a14);color:#fff;border:0;}
+.product-quick-actions .icon-btn{background:rgba(255,255,255,.9);}
+.product-price{color:#8b0a14;}
+.product-body{padding:14px 6px 6px;}
+.story-art,.review-card,.faq-item{border-radius:18px;}
+.story-art{border:1px solid var(--glass-b);box-shadow:0 24px 50px -28px rgba(139,10,20,.5);}
+.reviews{background:linear-gradient(180deg,#fbe0e0,#fdeeee);}
+.review-card{background:var(--glass);border:1px solid var(--glass-b);box-shadow:0 14px 30px -22px rgba(139,10,20,.4);}
+.about-delivery{background:rgba(253,236,236,.7);}
+footer{background:linear-gradient(180deg,#fdecec,#fde3e3);}
+@media (prefers-reduced-motion:reduce){.cat-card{transition:none;transform:none!important}.cat-card::after{display:none}.gg-rain{display:none}}
