@@ -1933,6 +1933,7 @@ sync();
     if (!sImg) { var sc0 = document.querySelector('.xmas-scene'), src = sc0 && sc0.getAttribute('data-sleigh'); if (src) { sImg = new Image(); sImg.src = src; } }
     if (sImg && sImg.complete && sImg.naturalWidth) {
       var w = 15 * s, h = w * sImg.naturalHeight / sImg.naturalWidth;
+      if (h > H * .3) { w *= H * .3 / h; h = H * .3; } y = Math.max(y, h * .72 + H * .04);
       g.save(); g.translate(x, y); g.rotate(tilt); g.shadowColor = 'rgba(255,215,120,.5)'; g.shadowBlur = 18; g.drawImage(sImg, -5.6 * s, -h * .72, w, h); g.restore(); return;
     }
     if (sImg) return;
