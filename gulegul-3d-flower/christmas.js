@@ -213,7 +213,7 @@
   }
   function ssize() { var r = host.getBoundingClientRect(); sdpr = Math.min(window.devicePixelRatio || 1, 2); SW = r.width; SH = r.height; scene.width = SW * sdpr; scene.height = SH * sdpr; sg.setTransform(sdpr, 0, 0, sdpr, 0, 0); }
   function sdraw(now) {
-    sraf = 0; if (loaded < 3) return;
+    sraf = 0; if (!imgs.plate.naturalWidth) return;
     var el = (now - sT0) / 1000, ph = phFix != null ? phFix : (el + START_AT) % CYCLE, st = state(ph);
     if (reduced) st = { open: 1, hand: 1 };
     var cyc = Math.floor((el + START_AT) / CYCLE);
@@ -221,7 +221,7 @@
     var fr = frameOf(SW, SH), sc = fr.sc, ox = fr.ox, oy = fr.oy, k = fr.k;
     sg.clearRect(0, 0, SW, SH);
     sg.drawImage(imgs.plate, ox, oy, sc, sc);
-    if (st.hand > .001) {
+    if (st.hand > .001 && imgs.hand.naturalWidth) {
       var h = st.hand, dx = (1 - h) * 780, bob = reduced ? 0 : Math.sin(el * 1.3) * 4 * h, sca = .9 + .1 * h, rot = (1 - h) * .05;
       var ax = 1388, ay = 740;                       // pivot where the arm meets the door edge
       sg.save(); sg.translate(ox + (ax + dx) * k, oy + (ay + bob) * k); sg.rotate(rot); sg.scale(sca, sca); sg.translate(-ax * k, -ay * k);
@@ -229,8 +229,10 @@
     }
     var d = 85 * (1 - st.open), L = 1385 - d, lw = 215, ly = 95, lh = 1385;
     // door leaf: the free-edge strip (with the handle) slides left as the door closes, the hinge side stretches to fill
+    if (imgs.leaf.naturalWidth) {
     sg.drawImage(imgs.leaf, 0, 0, 145, lh, ox + L * k, oy + ly * k, 145 * k, lh * k);
     sg.drawImage(imgs.leaf, 145, 0, 70, lh, ox + (L + 145) * k, oy + ly * k, (1600 - L - 145) * k, lh * k);
+    }
     if (st.open < 1) { sg.fillStyle = 'rgba(8,20,24,' + (.28 * (1 - st.open)) + ')'; sg.fillRect(ox + L * k, oy + ly * k, (1600 - L) * k, lh * k); }
     glow.style.opacity = String(st.open * (.28 + (reduced ? 0 : .06 * Math.sin(el * 1.7))) * (pin != null || phFix != null ? 1 : Math.min(1, el / 1.2)));
     if (!reduced && phFix == null && svisible && !document.hidden) sraf = requestAnimationFrame(sdraw);
@@ -246,6 +248,6 @@
   if (window.IntersectionObserver) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible && !raf) { snowT = performance.now(); raf = requestAnimationFrame(frame); } }).observe(host);
   host.addEventListener('click', play);
   if (pin != null) { host.classList.add('is-in'); host.querySelector('.xmas-img').style.animationDuration = '0s'; host.querySelector('.xmas-img').style.animationDelay = '0s'; seed(); draw(pin); drawSnow(performance.now()); if (slPin == null) slPin = .45; drawSleigh(performance.now()); if (phFix == null) phFix = START_AT; return; }
-  var go = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(play); };
-  if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+  (function () { var sp = scene.getAttribute('data-sleigh'); if (sp && !sImg) { sImg = new Image(); sImg.src = sp; } })();
+  play();   // start at once (do not wait for the window load event, which third-party scripts can delay)
 })();

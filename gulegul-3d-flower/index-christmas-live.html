@@ -741,7 +741,7 @@
 .hero-xmas::after{content:none}
 .xmas-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform-origin:68% 55%;
   transform:scale(1.14);filter:blur(10px) brightness(.35) saturate(.8);opacity:.0;will-change:transform,filter}
-.xmas.is-in .xmas-img{animation:xbloom 2.4s cubic-bezier(.2,.8,.2,1) .15s forwards}
+.xmas.is-in .xmas-img{animation:xbloom 1.1s cubic-bezier(.2,.8,.2,1) 0s forwards}
 @keyframes xbloom{0%{opacity:.0;transform:scale(1.14);filter:blur(10px) brightness(.35) saturate(.8)}
   35%{opacity:1}100%{opacity:1;transform:scale(1);filter:blur(0) brightness(1) saturate(1)}}
 .xmas-glow{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;
@@ -769,6 +769,7 @@
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Yellowtail&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="christmas-plate.webp" type="image/webp" fetchpriority="high"><link rel="preload" as="image" href="christmas-leaf.webp" type="image/webp"><link rel="preload" as="image" href="christmas-hand.webp" type="image/webp">
 </head>
 <body>
 
